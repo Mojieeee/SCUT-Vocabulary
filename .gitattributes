@@ -1,0 +1,5 @@
+# 保留原题库的换行和原始字节，确保跨平台校验一致。
+web/problemSet/*.json -text
+*.sh text eol=lf
+*.png binary
+*.webp binary

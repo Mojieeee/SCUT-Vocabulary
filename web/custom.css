@@ -1,0 +1,126 @@
+/* 自建题单统一使用独立弹窗，不改变主练习页面的排版。 */
+dialog.scm {
+  position: fixed;
+  inset: 0;
+  width: min(512px, calc(100vw - 24px));
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+  box-shadow: 0 22px 90px #07132d30;
+  outline: 0;
+  z-index: 1000;
+}
+dialog.scm::backdrop { background: rgba(12,22,43,.36); backdrop-filter: blur(4px); }
+dialog.scm :is(button,input,textarea,fieldset), dialog.scm * { box-sizing: border-box; }
+dialog.scm [hidden] { display: none !important; }
+dialog.scm svg { width: 19px; height: 19px; flex: none; }
+dialog.scm button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0; padding: 0; border: 0; border-radius: 10px;
+  font: inherit; font-size: 14px; line-height: 1.4; font-weight: 550;
+  background: none; color: var(--blue); cursor: pointer;
+  transition: opacity .15s, background-color .15s;
+}
+dialog.scm button:active { opacity: .68; }
+dialog.scm button:focus-visible, .scm-option input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: -2px; }
+.scm-view {
+  display: flex; flex-direction: column; margin: 0; padding: 0;
+  max-height: calc(100vh - 34px); max-height: calc(100dvh - 34px);
+}
+.scm-head {
+  display: grid; grid-template-columns: 40px minmax(0,1fr) 40px;
+  align-items: center; flex: none; padding: 9px 12px; border-bottom: 1px solid var(--line);
+}
+dialog.scm .scm-head button { width: 40px; height: 40px; border-radius: 50%; }
+dialog.scm .scm-head button[aria-label="关闭"] { background: var(--bg); color: var(--sub); }
+.scm-head h2, .scm-confirm h2 {
+  margin: 0; padding: 0; font: inherit; font-size: 17px; font-weight: 650; line-height: 1.5;
+  color: var(--text); text-align: center; word-break: break-word;
+}
+.scm-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-body {
+  min-height: 0; padding: 20px 22px;
+  overflow: auto; overscroll-behavior: contain; scroll-padding: 12px;
+}
+.scm-actions, .scm-foot, .scm-tools { display: flex; align-items: center; gap: 10px; }
+.scm-actions > *, .scm-tools > * { flex: 1; }
+.scm-foot { flex: none; padding: 14px 22px; border-top: 1px solid var(--line); justify-content: center; }
+dialog.scm .scm-btn { min-height: 44px; padding: 8px 12px; border-radius: 12px; white-space: nowrap; }
+dialog.scm .scm-primary { flex: 1; background: var(--blue); color: white; }
+dialog.scm .scm-quiet { background: var(--bg); color: var(--blue); }
+dialog.scm .scm-danger { color: var(--red); }
+dialog.scm .scm-destructive { color: white; background: var(--red); }
+.scm-error { padding: 8px 22px 12px; color: var(--red); font-size: 14px; }
+.scm-empty { padding: 38px 0 26px; text-align: center; color: var(--sub); }
+.scm-empty > span, .scm-book {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--blue); border-radius: 12px;
+}
+.scm-empty > span { width: 54px; height: 54px; border-radius: 18px; }
+dialog.scm .scm-empty svg { width: 28px; height: 28px; }
+.scm-empty strong { display: block; margin: 12px 0 6px; color: var(--text); font-size: 16px; }
+.scm-empty p, .scm-confirm p { margin: 0; font-size: 14px; line-height: 1.7; }
+.scm-book { width: 35px; height: 35px; flex-shrink: 0; }
+.scm-rows { margin-top: 14px; border: 1px solid var(--line); border-radius: 15px; overflow: hidden; }
+dialog.scm .scm-row {
+  width: 100%; min-height: 58px; justify-content: flex-start; gap: 10px; padding: 12px;
+  color: var(--text); text-align: left; font-size: 15px; border-radius: 0; font-weight: 500;
+}
+dialog.scm .scm-row + .scm-row { border-top: 1px solid var(--line); }
+.scm-name, .scm-question { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scm-question { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.scm-meta, .scm-number, .scm-row > svg, .scm-section { font-size: 13px; color: var(--sub); white-space: nowrap; }
+.scm-number { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.scm-section { margin: 18px 2px -6px; }
+.scm-tools { background: var(--bg); border-radius: 12px; gap: 0; }
+.scm-field, .scm-options legend { display: block; width: 100%; margin: 0; padding: 0; font-size: 14px; font-weight: 600; }
+.scm-field + .scm-field, .scm-field + .scm-options { margin-top: 16px; }
+dialog.scm input[type="text"], dialog.scm textarea {
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 10px 12px;
+  appearance: none; border: 1px solid var(--line); outline: 0;
+  border-radius: 11px; font: inherit; font-weight: 400; font-size: 16px; line-height: 1.45;
+  color: var(--text); background: var(--bg); text-align: left;
+}
+dialog.scm .scm-field :is(input, textarea) { margin-top: 7px; }
+dialog.scm textarea { resize: vertical; min-height: 80px; max-height: 42vh; }
+dialog.scm :is(input[type="text"],textarea):focus { border-color: var(--blue); }
+dialog.scm :is(input, textarea)::placeholder { color: var(--sub); opacity: .82; }
+.scm-options { border: 0; padding: 0; margin: 0; min-width: 0; }
+.scm-options legend span { color: var(--sub); font-size: 12px; font-weight: 400; margin-left: 5px; }
+.scm-option { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.scm-option label { position: relative; display: flex; flex-shrink: 0; cursor: pointer; }
+.scm-option label span {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px;
+  font-weight: 600; font-size: 15px; background: var(--bg); color: var(--sub);
+}
+dialog.scm .scm-option input[type="radio"] {
+  position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.scm-option input:checked + span { background: var(--blue); color: white; }
+.scm-confirm { padding: 26px 22px 20px; text-align: center; }
+.scm-confirm p { margin: 10px 0 22px; color: var(--sub); overflow-wrap: anywhere; }
+@media (hover:hover) {
+  dialog.scm .scm-row:hover, dialog.scm .scm-head button:hover { background: var(--bg); }
+  dialog.scm .scm-btn:hover { opacity: .85; }
+}
+@media (max-width: 450px) {
+  .scm-head { padding: 7px; }
+  .scm-body { padding: 15px 14px; }
+  .scm-foot { padding: 12px 14px; }
+  .scm-error { padding: 6px 14px; font-size: 13px; }
+  dialog.scm .scm-btn { padding: 8px; gap: 4px; }
+  dialog.scm .scm-row { gap: 7px; padding: 10px; }
+  .scm-actions { gap: 8px; }
+}

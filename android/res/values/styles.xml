@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="QuizBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#AADAFF</item>
+        <item name="android:colorAccent">#0068DF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#AADAFF</item>
+        <item name="android:navigationBarColor">#2A9BD6</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="QuizTheme" parent="@style/QuizBase" />
+</resources>

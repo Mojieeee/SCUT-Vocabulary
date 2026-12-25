@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+<defs>
+  <linearGradient id="sky" x1=".4" y1="0" x2=".6" y2="1">
+    <stop stop-color="#62d7ff"/><stop offset=".46" stop-color="#1b93ff"/><stop offset="1" stop-color="#0356dc"/>
+  </linearGradient>
+  <linearGradient id="rim" x1=".15" y1="0" x2=".77" y2="1">
+    <stop stop-color="#ffffff" stop-opacity=".97"/><stop offset=".36" stop-color="#abf2ff" stop-opacity=".27"/>
+    <stop offset=".68" stop-color="#6ce7ff" stop-opacity=".2"/><stop offset="1" stop-color="#a3eeff" stop-opacity=".9"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" x2="1" y1="0" y2=".2">
+    <stop stop-color="#f0fbff"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#c9edff"/>
+  </linearGradient>
+  <linearGradient id="shine" x1=".2" y1="0" x2=".4" y2="1">
+    <stop stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#cafaff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="tab" x1="0" y1="0" x2=".6" y2="1">
+    <stop stop-color="#ffe89b"/><stop offset="1" stop-color="#ff9a17"/>
+  </linearGradient>
+  <clipPath id="body"><rect x="1.5" y="1.5" width="97" height="97" rx="25"/></clipPath>
+  <path id="page" d="M20 25Q35 24 48 35.5V72Q34 61 20 61Z"/>
+</defs>
+<g clip-path="url(#body)">
+  <rect width="100" height="100" fill="url(#sky)"/>
+  <path d="M-4 65C25 32 48 61 104 16V102H-4Z" fill="#bfffff" opacity=".14"/>
+  <path d="M-3 55C20 46 42 82 106 50V100H-3Z" fill="#0040e4" opacity=".48"/>
+  <path d="M-2 28C27 2 59 53 104 13V-2H-2Z" fill="url(#shine)"/>
+  <path d="M4 70C23 99 78 68 98 60L100 106H1Z" fill="#1162fa" opacity=".44"/>
+  <path d="M13 34Q31 32 48 45V79Q30 68 13 70ZM87 34Q69 32 52 45V79Q70 68 87 70Z" fill="#58bbff" stroke="#d5f9ff" stroke-width=".9"/>
+  <path d="M16 29Q34 28 48 41V76Q33 65 16 66ZM84 29Q66 28 52 41V76Q67 65 84 66Z" fill="#b7e6ff"/>
+  <g fill="url(#leaf)" stroke="#ffffff" stroke-width=".9">
+    <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#page"/><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#page" transform="translate(100 0) scale(-1 1)"/>
+  </g>
+  <path d="M66 27Q70 25.6 75 25V49L70.5 46L66 51Z" fill="url(#tab)"/>
+</g>
+<rect x="2.6" y="2.6" width="94.8" height="94.8" rx="24" stroke="url(#rim)" stroke-width="2.2" fill="none"/>
+<path d="M9 15Q15 4 30 4H67" fill="none" stroke="url(#shine)" stroke-width="1.7" stroke-linecap="round"/>
+</svg>

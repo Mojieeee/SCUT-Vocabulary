@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SCUT 学术英语 · 词汇练习</title>
+<link rel="icon" href="data:image/svg+xml;base64,{LOGO}">
+<style>{CSS}</style>
+</head>
+<body>
+<div id="landscape" aria-hidden="true"><img id="day" src="data:image/webp;base64,{DAY}" alt=""><img id="night" src="data:image/webp;base64,{NIGHT}" alt=""></div>
+<div id="viewport">
+<header><div class="wrap bar">
+  <button class="brand" data-act="home" aria-label="回到词汇练习"><img src="data:image/svg+xml;base64,{LOGO}" width="38" height="38" alt=""><span>SCUT 学术英语</span></button>
+  <nav aria-label="主导航" id="nav"></nav><div id="tools"></div>
+</div></header>
+<main class="wrap" id="page"></main>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<input id="backup" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="question-bank" type="application/json">{DATA}</script>
+<script>
+'use strict';
+{SCRIPT}
+</script>
+</body>
+</html>

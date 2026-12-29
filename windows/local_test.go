@@ -47,3 +47,18 @@ func TestBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestMinTrackSize(t *testing.T) {
+	cases := [][3]int32{
+		{0, 360, 440},
+		{96, 360, 440},
+		{120, 450, 550},
+		{144, 540, 660},
+		{192, 720, 880},
+	}
+	for _, tc := range cases {
+		if w, h := minTrackSize(tc[0]); w != tc[1] || h != tc[2] {
+			t.Fatalf("DPI %d 最小尺寸为 %dx%d，应为 %dx%d", tc[0], w, h, tc[1], tc[2])
+		}
+	}
+}

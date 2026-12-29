@@ -24,6 +24,11 @@ func bounds(left, top, right, bottom, dpi int32) (x, y, w, h int32) {
 	return left + (right-left-w)/2, top + (bottom-top-h)/2, w, h
 }
 
+func minTrackSize(dpi int32) (w, h int32) {
+	dpi = max(96, dpi)
+	return 360 * dpi / 96, 440 * dpi / 96
+}
+
 // 内容不变时跳过磁盘写入。先写同目录临时文件，再整体替换，防止中断后留下半个页面。
 func install(path string, data []byte) error {
 	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {

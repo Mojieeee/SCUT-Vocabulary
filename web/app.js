@@ -4,7 +4,7 @@ const copy = x => JSON.parse(JSON.stringify(x));
 const storeKey = 'scut.awl.v2';
 const books = readLibrary(JSON.parse($('#question-bank').textContent));
 const page=$('#page'), modal=$('#modal'), media=matchMedia('(prefers-color-scheme: dark)');
-let storageError='', state=restore(), db, view='practice', focus=false, toastTimer, autoTimer;
+let storageError='', storageLocked=false, state=restore(), db, view='practice', focus=false, toastTimer, autoTimer;
 const scroller=()=>matchMedia('(max-width:680px)').matches?$('#viewport'):window;
 let popup='', draft=null, filter='', limit=40, pendingRestore=null, review=null, reviewMode='all';
 const active=()=>state.live[0];
@@ -18,6 +18,7 @@ function restore() {
       return data;
     }
   } catch {
+    storageLocked=true;
     storageError=raw?'旧记录读取失败，已保留原存档。可从设置导入备份。':'当前无法保存进度，请在退出前导出备份。';
   }
   return initialState(books);
@@ -28,9 +29,15 @@ function refreshIndex() {
 }
 refreshIndex();
 function save() {
-  if(storageError)return;
-  try { localStorage.setItem(storeKey,JSON.stringify(state)); }
-  catch {storageError='保存空间不足，当前进度未写入。请导出备份。';toast(storageError);}
+  if(storageLocked)return;
+  try {
+    localStorage.setItem(storeKey,JSON.stringify(state));
+    if(storageError){storageError='';page.querySelector('.warning')?.remove();}
+  }
+  catch {
+    const msg='保存空间不足，当前进度未写入。请导出备份或删除部分自建题单。';
+    if(storageError!==msg){storageError=msg;toast(msg);}
+  }
 }
 function download(filename,text) {
   if(window.NativeBridge?.saveJSON)return window.NativeBridge.saveJSON(filename,text);
@@ -47,9 +54,9 @@ window.customAPI={
     const retired={};
     for(const [id,p] of db) if(id.startsWith('c')&&!fresh.has(id)&&used.has(id))retired[id]=p;
     const next={...state,retired,custom:copy(list)};
-    try{if(storageError)return false;localStorage.setItem(storeKey,JSON.stringify(next));}
-    catch {toast('保存空间不足，请先导出备份。');return false;}
-    state=next;refreshIndex();render();return true;
+    try{if(storageLocked)return false;localStorage.setItem(storeKey,JSON.stringify(next));}
+    catch {toast('保存空间不足，请先导出备份或删除部分自建题单。');return false;}
+    state=next;storageError='';refreshIndex();render();return true;
   }
 };
 function toast(msg) {
@@ -282,7 +289,9 @@ function choose(reset=true){
   }
   const chips=allBooks().map(b=>`<button class="unit-chip" data-act="unit" data-value="${b.id}" aria-pressed="${draft.units.includes(b.id)}"><span>${esc(b.name)}</span><small>${b.problems.length} 题</small></button>`).join('');
   const max=draft.repeat?570:Math.min(570,poolIds().length);
-  const count=draft.count===null?Math.min(poolIds().length,570):Math.min(draft.count,max);
+  const fallback=Math.min(poolIds().length,570);
+  const count=max<1?0:Number.isInteger(draft.count)&&draft.count>=1?Math.min(draft.count,max):fallback;
+  if(max>=1&&draft.count!==null)draft.count=count;
   const selected=draft.units.length;
   const line=(key,label)=>`<div class="set-row">${label}${switchUI(key,draft[key],label)}</div>`;
   const body=`<div class="row-label"><strong>选择单元 <small>可多选</small></strong><button class="link" data-act="all">${selected===allBooks().length?'取消全选':'全选'}</button></div>
@@ -419,7 +428,7 @@ function changePage(action,value) {
       if(!pendingRestore)return;
       try{localStorage.setItem(storeKey,JSON.stringify(pendingRestore));}
       catch{show('error','导入失败','<p>本机可用空间不足，现有记录未改动。</p>');return;}
-      state=pendingRestore;storageError='';refreshIndex();navigate('practice');toast('已恢复学习备份');break;
+      state=pendingRestore;storageError='';storageLocked=false;refreshIndex();navigate('practice');toast('已恢复学习备份');break;
     }
   }
 }
@@ -430,9 +439,11 @@ document.addEventListener('click',event=>{
 document.addEventListener('input',e=>{
   if(e.target.id==='search'){filter=e.target.value;limit=40;showItems();}
   if(e.target.id==='quantity'){
-    draft.count=Number(e.target.value);
+    const raw=e.target.value;
+    draft.count=raw===''?null:Number(raw);
+    const ok=raw!==''&&e.target.validity.valid&&Number.isInteger(draft.count)&&draft.count>=1;
     $('#quantity-note').textContent='';
-    $('[data-act="start"]').textContent='开始练习'+(e.target.validity.valid&&draft.count?' · '+draft.count+' 题':'');
+    $('[data-act="start"]').textContent='开始练习'+(ok?' · '+draft.count+' 题':'');
   }
 });
 $('#backup').addEventListener('change',async e=>{

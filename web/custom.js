@@ -200,6 +200,7 @@
     const original = view;
     const valid = value => typeof value === 'string' && value.trim().length > 0;
     if (!file) return;
+    if (file.size > 12 * 1024 * 1024) return showError('题单文件过大，请选择小于 12 MB 的 JSON 文件。');
     try {
       const raw = await file.text();
       if (original !== view) return;

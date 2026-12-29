@@ -23,7 +23,25 @@ var page []byte
 //go:embed LICENSES.txt
 var licenses []byte
 
-var view *edge.Chromium
+var (
+	view                *edge.Chromium
+	user32              = windows.NewLazySystemDLL("user32.dll")
+	procGetDpiForWindow = user32.NewProc("GetDpiForWindow")
+)
+
+func windowDPI(hwnd win.HWND) int32 {
+	if hwnd != 0 && procGetDpiForWindow.Find() == nil {
+		if dpi, _, _ := procGetDpiForWindow.Call(uintptr(hwnd)); dpi > 0 {
+			return max(96, int32(dpi))
+		}
+	}
+	dc := win.GetDC(0)
+	if dc == 0 {
+		return 96
+	}
+	defer win.ReleaseDC(0, dc)
+	return max(96, win.GetDeviceCaps(dc, win.LOGPIXELSX))
+}
 
 func wide(text string) *uint16 {
 	p, err := windows.UTF16PtrFromString(text)
@@ -58,7 +76,8 @@ func windowProc(hwnd win.HWND, message uint32, wp, lp uintptr) uintptr {
 		return 0
 	case win.WM_GETMINMAXINFO:
 		info := (*win.MINMAXINFO)(unsafe.Pointer(lp))
-		info.PtMinTrackSize = win.POINT{X: 360, Y: 440}
+		w, h := minTrackSize(windowDPI(hwnd))
+		info.PtMinTrackSize = win.POINT{X: w, Y: h}
 		return 0
 	case win.WM_SIZE:
 		if view != nil && wp != 1 {
@@ -79,7 +98,6 @@ func windowProc(hwnd win.HWND, message uint32, wp, lp uintptr) uintptr {
 func newWindow() win.HWND {
 	instance := win.GetModuleHandle(nil)
 	// Win32 的整数资源 ID 直接按整数传递，避免让 Go 将其当作内存地址。
-	user32 := windows.NewLazySystemDLL("user32.dll")
 	loadIcon := func(x, y int32) win.HICON {
 		h, _, _ := user32.NewProc("LoadImageW").Call(uintptr(instance), 1, win.IMAGE_ICON,
 			uintptr(win.GetSystemMetrics(x)), uintptr(win.GetSystemMetrics(y)), win.LR_SHARED)
@@ -107,9 +125,7 @@ func newWindow() win.HWND {
 		area.Right = win.GetSystemMetrics(win.SM_CXSCREEN)
 		area.Bottom = win.GetSystemMetrics(win.SM_CYSCREEN)
 	}
-	dc := win.GetDC(0)
-	dpi := max(96, win.GetDeviceCaps(dc, win.LOGPIXELSX))
-	win.ReleaseDC(0, dc)
+	dpi := windowDPI(0)
 	x, y, w, h := bounds(area.Left, area.Top, area.Right, area.Bottom, dpi)
 	return win.CreateWindowEx(0, cl.LpszClassName, wide(appTitle), win.WS_OVERLAPPEDWINDOW|win.WS_CLIPCHILDREN, x, y, w, h, 0, 0, instance, nil)
 }
